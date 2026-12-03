@@ -1,0 +1,24 @@
+{
+  "model": "qwen2.5:3b",
+  "ollama_url": "http://localhost:11434",
+  "num_ctx": 4096,
+
+  "my_niche": "Describe your videos here, e.g. 'robotics builds and behind-the-scenes for teens'",
+
+  "search_folders": ["~/Documents", "~/Desktop", "~/Downloads", "~/Pictures", "~/Videos", "~/Music"],
+  "skip_folders": ["node_modules", "__pycache__", "venv", ".venv", "AppData", "Library", "site-packages", "$RECYCLE.BIN"],
+  "find_time_limit_seconds": 25,
+
+  "instagram": {
+    "login_username": "",
+    "watch_accounts": [],
+    "watch_hashtags": [],
+    "posts_per_account": 24,
+    "posts_per_hashtag": 30,
+    "top_posts_to_analyze": 12,
+    "cache_hours": 12,
+    "delay_seconds": 4
+  },
+
+  "web_ui": { "port": 8765, "pin": "" }
+}
