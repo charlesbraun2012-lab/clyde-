@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Scout - a free, local AI helper built for an old laptop.
+Clyde - a free, local AI helper built for an old laptop.
+Talk to it by name ("hey clyde, where's my resume") or just type your question.
 
   /find   find files on this computer
   /web    search the web (DuckDuckGo, no key) and get a short answer with sources
@@ -40,6 +41,7 @@ REPORT_DIR = HERE / "reports"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
 
 DEFAULTS = {
+    "name": "Clyde",
     "model": "qwen2.5:3b",
     "ollama_url": "http://localhost:11434",
     "num_ctx": 4096,
@@ -58,6 +60,8 @@ DEFAULTS = {
         "delay_seconds": 4,
     },
     "web_ui": {"port": 8765, "pin": ""},
+    "voice": {"listen_mode": "always", "wake_words": ["clyde", "glide", "clive"], "speak_answers": True,
+              "mic_device": None, "talk_hotkey": "", "mode_hotkey": ""},
 }
 
 
@@ -162,6 +166,14 @@ FIND_RE = re.compile(
     r"(?:file|doc|document|pdf|photo|picture|pic|video|folder|screenshot|slides|spreadsheet|essay|resume)s?\b|"
     r"on my (?:laptop|computer|pc)|locate)\b")
 WEB_RE = re.compile(r"\b(search|look up|google|latest|news|price of|how much (?:is|does)|who is|what is|find)\b")
+
+
+def strip_name(text: str, name: str) -> str:
+    """Remove the assistant's name when you talk to it: 'hey clyde, find my essay' -> 'find my essay'."""
+    n = re.escape(name.lower())
+    t = re.sub(rf"(?i)^\s*(?:(?:hey|hi|hello|yo|ok|okay|oi)\s+)?{n}\b[\s,:!.-]*", "", text)
+    t = re.sub(rf"(?i)[\s,]+{n}[\s?!.]*$", lambda m: "?" if "?" in m.group(0) else "", t)
+    return t.strip()
 
 
 def route(text: str) -> tuple[str, str]:
@@ -643,6 +655,7 @@ HELP = """Ask me anything in plain words, or use a command:
   /model [name]        show or switch the local model (e.g. /model qwen2.5:1.5b)
   /clear               forget the chat so far
   /quit                exit
+You can start with my name ("hey clyde, ...") or not.
 Plain questions are routed for you: "where's my essay pdf" -> find,
 "latest ftc rules" -> web, "give me reel inspo" -> inspo, anything else -> chat."""
 
@@ -660,6 +673,11 @@ class Agent:
             self._handle(text, out, allow_open)
 
     def _handle(self, text: str, out: Out, allow_open: bool):
+        name = self.cfg.get("name", "Clyde")
+        text = strip_name(text, name)
+        if not text:
+            out.say(f"Hey! I'm {name}. What do you need? (type /help for ideas)")
+            return
         kind, arg = route(text)
         if kind in ("help", "h", "?"):
             out.say(HELP)
@@ -714,7 +732,7 @@ class Agent:
 
     def _chat(self, text: str, out: Out):
         system = {"role": "system", "content":
-                  f"You are Scout, a helpful assistant running locally on the user's laptop. Today is "
+                  f"You are {self.cfg.get('name', 'Clyde')}, a helpful assistant running locally on the user's laptop. Today is "
                   f"{datetime.now():%B %d, %Y}. Be concise. You can't browse by yourself in this mode; if the "
                   f"user needs current info, tell them to use /web, /find for files, /inspo for video ideas."}
         self.history.append({"role": "user", "content": text})
@@ -726,13 +744,13 @@ class Agent:
 # --------------------------------------------------------------------------- web UI (optional)
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scout</title><style>
+<title>NAME</title><style>
 body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;background:#111;color:#eee}
 h1{font-size:20px;margin:0 0 12px}form{display:flex;gap:8px}input{flex:1;padding:10px;border-radius:8px;border:1px solid #444;background:#1c1c1c;color:#eee;font-size:16px}
 button{padding:10px 16px;border:0;border-radius:8px;background:#e8a33d;color:#111;font-weight:600}
 .msg{white-space:pre-wrap;background:#1c1c1c;border-radius:8px;padding:12px;margin-top:12px;overflow-wrap:anywhere}
 .q{color:#e8a33d;font-weight:600}a{color:#7cc4ff}small{color:#888}</style></head><body>
-<h1>Scout</h1><form id=f><input id=q placeholder="ask, /web, /find, /inspo @account" autofocus>PIN_FIELD<button>Ask</button></form>
+<h1>NAME</h1><form id=f><input id=q placeholder="hey NAME, ... or /web, /find, /inspo @account" autofocus>PIN_FIELD<button>Ask</button></form>
 <small>Answers can take a minute on an old laptop.</small><div id=log></div><script>
 const f=document.getElementById('f'),q=document.getElementById('q'),log=document.getElementById('log');
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -748,10 +766,10 @@ catch(err){d.innerHTML+='<br>Error: '+esc(String(err));}};
 def serve(agent: Agent, cfg: dict, lan: bool):
     pin = str(cfg["web_ui"].get("pin") or "")
     if lan and not pin:
-        sys.exit('To open Scout to other devices, set a "pin" under "web_ui" in config.json first.')
+        sys.exit('To open Clyde to other devices, set a "pin" under "web_ui" in config.json first.')
     host = "0.0.0.0" if lan else "127.0.0.1"
     port = int(cfg["web_ui"]["port"])
-    page = PAGE.replace("PIN_FIELD", '<input id=pin type=password placeholder="PIN" style="max-width:90px">' if pin else "")
+    page = PAGE.replace("NAME", html.escape(cfg.get("name", "Clyde"))).replace("PIN_FIELD", '<input id=pin type=password placeholder="PIN" style="max-width:90px">' if pin else "")
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -785,7 +803,7 @@ def serve(agent: Agent, cfg: dict, lan: bool):
             self._send(200, json.dumps({"answer": out.text() or "(no answer)"}), "application/json")
 
     url = f"http://localhost:{port}"
-    print(f"Scout web UI running at {url}" + ("  (also reachable from other devices on your Wi-Fi at "
+    print(f"{cfg.get('name', 'Clyde')} web UI running at {url}" + ("  (also reachable from other devices on your Wi-Fi at "
                                               f"http://<this-laptop's-IP>:{port})" if lan else ""))
     print("Press Ctrl+C to stop.")
     try:
@@ -797,10 +815,12 @@ def serve(agent: Agent, cfg: dict, lan: bool):
 # --------------------------------------------------------------------------- main
 
 def main():
-    ap = argparse.ArgumentParser(description="Scout: a free local AI helper")
+    ap = argparse.ArgumentParser(description="Clyde: a free local AI helper")
     ap.add_argument("question", nargs="*", help="ask one question and exit")
     ap.add_argument("--web", action="store_true", help="run a small web page instead of the terminal chat")
     ap.add_argument("--lan", action="store_true", help="with --web: allow phones/other devices on your Wi-Fi")
+    ap.add_argument("--voice", action="store_true", help="always listen for my name and answer out loud")
+    ap.add_argument("--hearing-test", action="store_true", help="print what the mic hears, to tune wake words")
     args = ap.parse_args()
 
     cfg = load_config()
@@ -810,17 +830,30 @@ def main():
     if args.web:
         serve(agent, cfg, args.lan)
         return
+    if args.voice or args.hearing_test:
+        import voice
+        problem = llm.check()
+        if problem and args.voice:
+            print(f"Heads up: {problem}  (finding files still works without it)")
+        try:
+            voice.run_voice(agent, cfg, Out, route, test=args.hearing_test)
+        except KeyboardInterrupt:
+            print("\nStopped listening.")
+        return
     if args.question:
         agent.handle(" ".join(args.question), Out())
         return
 
-    print(f"Scout ready (model: {llm.model}). Type /help for commands, /quit to exit.")
+    name = cfg.get("name", "Clyde")
+    print(f"{name} ready (model: {llm.model}). Talk to me like \"hey {name.lower()}, ...\" or type /help. /quit exits.")
     problem = llm.check()
     if problem:
         print(f"Heads up: {problem}  (/find still works without it)")
     while True:
         try:
             text = input("\nyou> ").strip()
+            if text.lower() in ("bye", f"bye {name.lower()}", "goodbye"):
+                break
         except (EOFError, KeyboardInterrupt):
             print()
             break

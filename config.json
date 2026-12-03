@@ -1,4 +1,5 @@
 {
+  "name": "Clyde",
   "model": "qwen2.5:3b",
   "ollama_url": "http://localhost:11434",
   "num_ctx": 4096,
@@ -20,5 +21,14 @@
     "delay_seconds": 4
   },
 
-  "web_ui": { "port": 8765, "pin": "" }
+  "web_ui": { "port": 8765, "pin": "" },
+
+  "voice": {
+    "listen_mode": "always",
+    "talk_hotkey": "",
+    "mode_hotkey": "",
+    "wake_words": ["clyde", "glide", "clive"],
+    "speak_answers": true,
+    "mic_device": null
+  }
 }

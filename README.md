@@ -1,8 +1,10 @@
-# Scout: a free AI helper for an old laptop
+# Clyde: a free AI helper for an old laptop
 
-Scout runs entirely on your laptop. The AI model is downloaded once and runs locally through
+Clyde runs entirely on your laptop. The AI model is downloaded once and runs locally through
 [Ollama](https://ollama.com), so there are **no API keys, no subscriptions and no usage limits**.
 The web search (DuckDuckGo) and the Instagram reader (Instaloader) are free too.
+
+You can talk to it by name (`hey clyde, where's my resume`) or just type the question. Want a different name? Change `"name"` in `config.json`.
 
 | Ask | What happens |
 |---|---|
@@ -32,17 +34,59 @@ You need Python 3.9 or newer.
 
 ## 3. Run
 
-- **Windows:** double-click `scout.bat`
-- **Linux / Mac:** `./scout.sh`
+- **Windows:** double-click `clyde.bat`
+- **Linux / Mac:** `./clyde.sh`
 
-To ask one question and exit: `./scout.sh "where's my essay"`
+To ask one question and exit: `./clyde.sh "where's my essay"`
 
 ### Optional: use it from your phone
 
-Run `./scout.sh --web` and open http://localhost:8765 on the laptop.
+Run `./clyde.sh --web` and open http://localhost:8765 on the laptop.
 To reach it from your phone on the same Wi-Fi, first set a `"pin"` under `"web_ui"` in `config.json`. Then run
-`./scout.sh --web --lan` and open `http://<laptop's IP>:8765` on your phone.
+`./clyde.sh --web --lan` and open `http://<laptop's IP>:8765` on your phone.
 Only do this on your home Wi-Fi. Anyone with the PIN can search your file names.
+
+## Voice mode: always listening for "Clyde"
+
+Start it with `./clyde.sh --voice` (Windows: `clyde.bat --voice`). Then just talk:
+
+- "Clyde, where's my resume" → finds it and reads out the best match. "Clyde, open the first one" opens it.
+- "What's ohm's law, Clyde?" → the name works at the end too.
+- "Hey Clyde" (pause) → it says "Yeah?" and waits 8 seconds for your question.
+- "Clyde, give me reel inspo" → ideas appear on screen and are saved to `reports/`.
+- "Clyde, stop listening" → turns voice mode off.
+
+### Always listening vs. press a button
+
+| Key (in Clyde's window) | What it does |
+|---|---|
+| `m` | Switch between **always listening** and **button mode** |
+| `space` or `Enter` | Talk now: Clyde takes your next sentence, no name needed |
+| `q` | Quit voice mode |
+
+In **button mode** the mic is ignored until you press `space`, then Clyde listens for one sentence
+(up to 10 seconds). You can also switch by voice: "Clyde, button mode" or, after pressing space, "always listen".
+
+To start in button mode every time, set `"listen_mode": "button"` under `"voice"` in `config.json`.
+
+**Hotkeys that work from any window (optional):** set `"talk_hotkey"` and/or `"mode_hotkey"`, for example
+`"talk_hotkey": "<ctrl>+<alt>+c"` and `"mode_hotkey": "<ctrl>+<alt>+m"`. Then you can press them while you're in
+another app. On a Mac, allow your terminal under System Settings > Privacy & Security > Accessibility.
+On Linux this works on X11 but not on Wayland; the keys in Clyde's window always work.
+
+**It's all offline.** Speech recognition (Vosk) and the voice run on the laptop, and audio is never saved or sent
+anywhere. It only reacts when it hears its name at the start or end of what you say, so a sentence like
+"I told Clyde about it" in the middle of a conversation is ignored. The first run downloads a 40 MB speech model.
+
+**If it misses its name:** run `./clyde.sh --hearing-test` and say a few sentences with "Clyde" in them.
+It prints exactly what it hears. If it hears your "Clyde" as some other word, add that word to
+`"wake_words"` under `"voice"` in `config.json`. If it triggers by accident too often, remove a word from that list.
+
+Other voice settings: `"speak_answers": false` makes it answer on screen only, and `"mic_device"` picks a
+specific microphone (a number or a name; leave it `null` for the default).
+
+On Linux, setup installs `libportaudio2` (microphone) and `espeak-ng` (voice). The voice sounds robotic but it's free and offline.
+Windows and Mac use the voice built into the computer.
 
 ## 4. Set up Instagram research
 
@@ -65,14 +109,14 @@ Instagram increasingly blocks logged-out reading, and hashtag pages always need 
 **Use a spare account, not your main one.** Instagram can restrict accounts that read a lot of data automatically.
 
 1. In this folder, run `.venv/bin/instaloader --login YOUR_SPARE_USERNAME`
-   (Windows: `.venv\Scripts\instaloader --login YOUR_SPARE_USERNAME`). Type the password there. Scout never sees it.
+   (Windows: `.venv\Scripts\instaloader --login YOUR_SPARE_USERNAME`). Type the password there. Clyde never sees it.
 2. Put that username in `"login_username"` in `config.json`.
 
 ### Things to know
 
 - Results are saved for 12 hours (`cache_hours`), so repeated asks don't hit Instagram again.
-- If Instagram rate-limits you, Scout stops and tells you. Wait an hour or so before trying again.
-- If Instagram blocks everything, Scout falls back to web search results and says so. Those ideas are weaker.
+- If Instagram rate-limits you, Clyde stops and tells you. Wait an hour or so before trying again.
+- If Instagram blocks everything, Clyde falls back to web search results and says so. Those ideas are weaker.
 - Automated reading is against Instagram's terms. Keep it light: a few dozen accounts, a couple of times a day.
 
 ## Settings reference (`config.json`)

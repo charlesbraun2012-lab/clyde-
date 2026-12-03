@@ -15,5 +15,11 @@ ollama pull "$MODEL"
 python3 -m venv .venv
 .venv/bin/pip install --upgrade pip -q
 .venv/bin/pip install -r requirements.txt
-chmod +x scout.sh
-echo; echo "All set. Start Scout with:  ./scout.sh"
+# Voice mode (optional, all offline): mic + speech libraries
+.venv/bin/pip install -r requirements-voice.txt || echo "(voice packages didn't install; voice mode will be off)"
+if command -v apt-get >/dev/null 2>&1; then
+  echo "Installing the microphone library and a speaking voice (needs your password)..."
+  sudo apt-get install -y libportaudio2 espeak-ng || true
+fi
+chmod +x clyde.sh
+echo; echo "All set. Start Clyde with:  ./clyde.sh"

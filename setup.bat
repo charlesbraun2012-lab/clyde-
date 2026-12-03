@@ -7,6 +7,7 @@ ollama pull %MODEL%
 python -m venv .venv
 .venv\Scripts\python -m pip install --upgrade pip -q
 .venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\pip install -r requirements-voice.txt
 echo.
-echo All set. Start Scout by double-clicking scout.bat
+echo All set. Start Clyde by double-clicking clyde.bat
 pause
