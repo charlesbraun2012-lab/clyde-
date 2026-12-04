@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clyde</title>
+<style>
+:root{--bg:#0d1914;--panel:#142620;--panel2:#1b3229;--line:#25463a;--txt:#d6f1e2;--dim:#86a998;--you:#ff8a65;--hi:#ffd27a;--ok:#5be38f;--warn:#ffb454;--link:#8fd3ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% -10%,#1a3529,var(--bg) 60%) fixed;color:var(--txt);
+font:16px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);background:rgba(13,25,20,.85);position:sticky;top:0;backdrop-filter:blur(6px);z-index:2}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:.2px}
+.face{width:34px;height:34px;border-radius:10px;background:var(--you);display:grid;place-items:center;flex:none}
+.face svg{width:22px;height:22px}
+.pill{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
+.pill.ok .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}.pill.bad .dot{background:var(--warn)}
+#pinbox{display:none;width:96px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:15px}
+main{flex:1;width:100%;max-width:860px;margin:0 auto;padding:20px max(4vw,16px) 24px}
+.hello{padding:7vh 0 10px}
+.hello h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 8px}
+.hello p{color:var(--dim);margin:0 0 22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.card{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--txt);cursor:pointer;font:inherit;min-height:96px}
+.card:hover{border-color:var(--you)}.card b{display:block;margin-bottom:4px}.card span{color:var(--dim);font-size:14px}
+.card:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--you);outline-offset:2px}
+.msg{margin:14px 0;display:flex}
+.msg.me{justify-content:flex-end}
+.me .b{background:var(--you);color:#1b0f0a;border-radius:16px 16px 4px 16px;padding:9px 14px;max-width:80%;font-weight:600}
+.cl .b{background:var(--panel);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:12px 14px;max-width:100%;width:100%;
+font:14px/1.6 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cl .b a{color:var(--link)}
+.who{font:12px "Segoe UI",system-ui,sans-serif;color:var(--dim);margin-bottom:6px;display:block}
+.think{color:var(--dim)}.think i{display:inline-block;animation:d 1.2s infinite;font-style:normal}.think i:nth-child(2){animation-delay:.2s}.think i:nth-child(3){animation-delay:.4s}
+@keyframes d{0%,60%,100%{opacity:.2}30%{opacity:1}}
+.dock{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(4vw,16px) calc(14px + env(safe-area-inset-bottom))}
+.dock>div{max-width:860px;margin:0 auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:600 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--you)}
+form{display:flex;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:6px}
+#q{flex:1;border:0;background:transparent;color:var(--txt);font-size:16px;padding:10px 10px;outline:none}
+#send{min-width:48px;min-height:44px;border:0;border-radius:12px;background:var(--you);color:#1b0f0a;font-weight:800;font-size:15px;cursor:pointer;padding:0 16px}
+#send:disabled{opacity:.5;cursor:wait}
+.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:8px}
+@media(max-width:600px){.hello{padding-top:3vh}.pill .txt{display:none}.me .b{max-width:92%}}
+@media(prefers-reduced-motion:reduce){.think i{animation:none}}
+</style></head><body>
+<header>
+  <div class="logo"><span class="face" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="4" fill="#1b0f0a"/><circle cx="9" cy="11.5" r="1.8" fill="#ff8a65"/><circle cx="15" cy="11.5" r="1.8" fill="#ff8a65"/><rect x="10" y="20" width="4" height="2" rx="1" fill="#1b0f0a"/></svg></span><span id="name">Clyde</span></div>
+  <input id="pinbox" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN">
+  <span class="pill" id="pill"><span class="dot"></span><span class="txt" id="ptxt">connecting…</span></span>
+</header>
+<main id="log">
+  <section class="hello" id="hello">
+    <h1>Hey, I'm <span class="nm">Clyde</span>. What do you need?</h1>
+    <p>Everything runs on this laptop. Old laptops can take a minute to answer.</p>
+    <div class="cards">
+      <button class="card" data-q="where's my resume pdf"><b>Find a file</b><span>“where's my resume pdf”</span></button>
+      <button class="card" data-q="/web latest ftc game manual"><b>Ask the web</b><span>“latest ftc game manual”</span></button>
+      <button class="card" data-q="/inspo"><b>Video inspo</b><span>Ideas from posts beating their usual views</span></button>
+      <button class="card" data-q="what makes a good hook for a reel?"><b>Just chat</b><span>“what makes a good hook?”</span></button>
+    </div>
+  </section>
+</main>
+<div class="dock"><div>
+  <div class="chips">
+    <button class="chip" data-p="/find ">/find</button><button class="chip" data-p="/web ">/web</button>
+    <button class="chip" data-p="/inspo ">/inspo</button><button class="chip" data-p="/clear" data-go>/clear</button><button class="chip" data-p="/help" data-go>/help</button>
+  </div>
+  <form id="f"><input id="q" autocomplete="off" placeholder="Ask Clyde anything…" aria-label="Message"><button id="send" aria-label="Send">Ask</button></form>
+  <div class="foot">Free and local: your files and questions stay on this computer.</div>
+</div></div>
+<script>
+{
+const log=document.getElementById('log'),f=document.getElementById('f'),q=document.getElementById('q'),send=document.getElementById('send');
+const pill=document.getElementById('pill'),ptxt=document.getElementById('ptxt'),pinbox=document.getElementById('pinbox');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const linkify=s=>esc(s).replace(/https?:\/\/[^\s)<]+/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>');
+let name='Clyde',busy=false;
+try{pinbox.value=localStorage.getItem('clyde-pin')||''}catch(e){}
+async function status(){
+  try{const r=await fetch('/status');const j=await r.json();name=j.name||name;
+    document.getElementById('name').textContent=name;document.title=name;
+    document.querySelectorAll('.nm').forEach(e=>e.textContent=name);q.placeholder='Ask '+name+' anything…';
+    pinbox.style.display=j.pin?'block':'none';
+    pill.className='pill '+(j.problem?'bad':'ok');ptxt.textContent=j.problem?j.problem:j.model+' ready';pill.title=ptxt.textContent;
+  }catch(e){pill.className='pill bad';ptxt.textContent='Clyde isn\'t running';}
+}
+function bubble(cls,html){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML='<div class="b">'+html+'</div>';log.appendChild(d);d.scrollIntoView({block:'end'});return d.firstChild}
+async function ask(text){
+  text=text.trim();if(!text||busy)return;busy=true;send.disabled=true;
+  const h=document.getElementById('hello');if(h)h.remove();
+  bubble('me',esc(text));
+  const b=bubble('cl','<span class="who">'+esc(name)+'</span><span class="think">thinking<i>.</i><i>.</i><i>.</i> <span class="t">0s</span></span>');
+  const t0=Date.now(),tick=setInterval(()=>{const t=b.querySelector('.t');if(t)t.textContent=Math.round((Date.now()-t0)/1000)+'s'},1000);
+  try{
+    try{localStorage.setItem('clyde-pin',pinbox.value)}catch(e){}
+    const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:text,pin:pinbox.value})});
+    const j=await r.json();b.innerHTML='<span class="who">'+esc(name)+'</span>'+linkify(j.answer||'(no answer)');
+  }catch(e){b.innerHTML='<span class="who">'+esc(name)+'</span>Couldn\'t reach Clyde. Is the black window still open?';}
+  clearInterval(tick);b.parentNode.scrollIntoView({block:'end'});busy=false;send.disabled=false;q.focus();status();
+}
+f.addEventListener('submit',e=>{e.preventDefault();const t=q.value;q.value='';ask(t)});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-q]');if(c){ask(c.dataset.q);return}
+  const p=e.target.closest('[data-p]');if(p){if(p.hasAttribute('data-go'))ask(p.dataset.p);else{q.value=p.dataset.p;q.focus()}}});
+status();setInterval(status,15000);
+}
+</script>
+</body></html>
